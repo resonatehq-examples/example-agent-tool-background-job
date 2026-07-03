@@ -2,7 +2,8 @@ from __future__ import annotations
 
 import asyncio
 import os
-from typing import TYPE_CHECKING
+from contextlib import asynccontextmanager
+from typing import TYPE_CHECKING, AsyncIterator
 
 from fastmcp import FastMCP
 from resonate.resonate import Resonate
@@ -10,17 +11,27 @@ from resonate.resonate import Resonate
 if TYPE_CHECKING:
     from resonate.context import Context
 
-mcp = FastMCP("timer")
-resonate = Resonate(url=os.environ.get("RESONATE_URL", "http://localhost:8001"))
+
+# Resonate instance is created inside the server lifespan so it starts within
+# the running asyncio event loop that FastMCP / uvicorn provides.
+resonate: Resonate | None = None
+
+
+@asynccontextmanager
+async def lifespan(server: FastMCP) -> AsyncIterator[None]:
+    global resonate
+    resonate = Resonate(url=os.environ.get("RESONATE_URL", "http://localhost:8001"))
+    resonate.register(timer)
+    yield
+
+
+mcp = FastMCP("timer", lifespan=lifespan)
 
 
 async def timer(ctx: Context, timer_name: str, seconds: int) -> str:
     print(f"Timer started: {timer_name} for {seconds} seconds", flush=True)
     await ctx.sleep(int(seconds))
     return "complete"
-
-
-resonate.register(timer)
 
 
 @mcp.tool()
