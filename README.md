@@ -68,13 +68,17 @@ The function that runs in the background is registered with `resonate.register(t
 **timer function**
 
 ```python
+from datetime import timedelta
+
 async def timer(ctx: Context, timer_name: str, seconds: int) -> str:
     print(f"Timer started: {timer_name} for {seconds} seconds", flush=True)
-    await ctx.sleep(int(seconds))
+    await ctx.sleep(timedelta(seconds=int(seconds)))
     return "complete"
 
 resonate.register(timer)
 ```
+
+`ctx.sleep()` takes a `timedelta`.
 
 The functions that Claude interacts with are decorated with `@mcp.tool`
 

@@ -1,8 +1,8 @@
 from __future__ import annotations
 
-import asyncio
 import os
 from contextlib import asynccontextmanager
+from datetime import timedelta
 from typing import TYPE_CHECKING, AsyncIterator
 
 from fastmcp import FastMCP
@@ -30,7 +30,7 @@ mcp = FastMCP("timer", lifespan=lifespan)
 
 async def timer(ctx: Context, timer_name: str, seconds: int) -> str:
     print(f"Timer started: {timer_name} for {seconds} seconds", flush=True)
-    await ctx.sleep(int(seconds))
+    await ctx.sleep(timedelta(seconds=int(seconds)))
     return "complete"
 
 
